@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano Alimentar</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface2: #f0ede8;
+  --border: #e2ddd6;
+  --accent: #2d6a4f;
+  --accent-light: #d8f3dc;
+  --accent2: #1a4a8a;
+  --accent2-light: #dbeafe;
+  --accent3: #b45309;
+  --accent3-light: #fef3c7;
+  --text: #1c1a17;
+  --muted: #7a7368;
+  --protein: #be123c;
+  --protein-light: #ffe4e6;
+  --carb: #1d4ed8;
+  --carb-light: #dbeafe;
+  --fat: #92400e;
+  --fat-light: #fef3c7;
+  --rest-tag: #6d28d9;
+  --rest-tag-light: #ede9fe;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── LAYOUT SHELL ── */
+.shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+}
+
+/* ── HEADER ── */
+.header {
+  padding: 48px 0 36px;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.header-left {}
+.header-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.header-title {
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+  color: var(--text);
+}
+.header-title em {
+  font-style: normal;
+  color: var(--accent);
+}
+.header-sub {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.header-right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.header-pill {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ── MACRO SUMMARY ── */
+.macro-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 32px;
+}
+@media(max-width:680px){ .macro-row { grid-template-columns: repeat(2,1fr); } }
+
+.macro-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  position: relative;
+}
+.macro-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.macro-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.macro-icon.kcal { background: var(--accent-light); }
+.macro-icon.prot { background: var(--protein-light); }
+.macro-icon.carb { background: var(--carb-light); }
+.macro-icon.fat  { background: var(--fat-light); }
+
+.macro-val {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.macro-val.kcal { color: var(--accent); }
+.macro-val.prot { color: var(--protein); }
+.macro-val.carb { color: var(--carb); }
+.macro-val.fat  { color: var(--fat); }
+
+.macro-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+.macro-note  { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 400; }
+
+/* ── TAB NAV ── */
+.nav-wrap {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 6px;
+}
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab-btn:hover { background: var(--surface2); color: var(--text); }
+.tab-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+.tab-btn .rest-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--rest-tag);
+  display: inline-block;
+}
+.tab-btn.active .rest-dot { background: #c4b5fd; }
+
+.tab-btn.supp-tab { margin-left: auto; }
+.tab-btn.supp-tab.active { background: var(--accent3); }
+
+/* ── DAY PANEL ── */
+.day-panel { display: none; }
+.day-panel.active { display: block; }
+
+.day-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.day-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.day-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 100px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.tag-treino { background: var(--accent-light); color: var(--accent); }
+.tag-descanso { background: var(--rest-tag-light); color: var(--rest-tag); }
+
+/* ── OPTIONS GRID ── */
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+@media(max-width:760px) { .options-grid { grid-template-columns: 1fr; } }
+
+/* ── OPTION CARD ── */
+.option-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.option-card:hover { border-color: #a8c5b5; }
+
+.option-head {
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.opt-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 100px;
+}
+.option-a .opt-badge { background: var(--accent-light); color: var(--accent); }
+.option-b .opt-badge { background: var(--accent2-light); color: var(--accent2); }
+
+.opt-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ── MEAL ROWS ── */
+.meals { padding: 6px 0; }
+
+.meal-row {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 0;
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--border);
+  align-items: start;
+}
+.meal-row:last-child { border-bottom: none; }
+
+.meal-time-block {
+  padding-top: 2px;
+}
+.meal-time {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.2;
+  letter-spacing: 0.3px;
+}
+.meal-slot {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.meal-body {}
+.meal-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.meal-desc {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  line-height: 1.45;
+}
+.meal-tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-bottom: 3px;
+}
+.tag-post { background: var(--protein-light); color: var(--protein); }
+.tag-pre  { background: var(--carb-light); color: var(--carb); }
+
+.meal-kcal {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  padding-top: 2px;
+  text-align: right;
+  white-space: nowrap;
+}
+.meal-kcal span { font-size: 10px; font-weight: 500; }
+
+/* ── TOTALS FOOTER ── */
+.option-totals {
+  display: flex;
+  gap: 0;
+  border-top: 2px solid var(--border);
+  background: var(--surface2);
+}
+.total-cell {
+  flex: 1;
+  padding: 12px 14px;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+.total-cell:last-child { border-right: none; }
+.total-label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.total-val {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.tv-k { color: var(--accent); }
+.tv-p { color: var(--protein); }
+.tv-c { color: var(--carb); }
+.tv-f { color: var(--fat); }
+
+/* ── NOTES ── */
+.notes-box {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-top: 4px;
+}
+.notes-head {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent3);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.notes-head::before { content: '📋'; font-size: 13px; }
+.note-item {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 7px;
+  line-height: 1.5;
+}
+.note-item:last-child { margin-bottom: 0; }
+.note-item::before {
+  content: '→';
+  color: var(--accent3);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ── SUPP ── */
+.supp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+@media(max-width:760px){ .supp-grid { grid-template-columns: 1fr 1fr; } }
+@media(max-width:480px){ .supp-grid { grid-template-columns: 1fr; } }
+
+.supp-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+}
+.supp-icon { font-size: 22px; margin-bottom: 8px; }
+.supp-name { font-size: 14px; font-weight: 800; margin-bottom: 8px; color: var(--text); }
+.supp-detail { font-size: 12px; color: var(--muted); line-height: 1.65; }
+.supp-detail strong { color: var(--text); font-weight: 600; }
+
+.section-heading {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  margin-bottom: 14px;
+  color: var(--text);
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border);
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-eyebrow">Plano Alimentar Personalizado</div>
+    <div class="header-title">Déficit Calórico<br><em>Queima de Gordura</em></div>
+    <div class="header-sub">Calculado para seu perfil · Revisado semanalmente</div>
+  </div>
+  <div class="header-right">
+    <div class="header-pill">👤 Homem · 33 anos</div>
+    <div class="header-pill">📏 1,79 m · 99 kg</div>
+    <div class="header-pill">🏋️ Academia 3–4×/semana</div>
+  </div>
+</div>
+
+<!-- MACROS -->
+<div class="macro-row">
+  <div class="macro-card">
+    <div class="macro-card-top">
+      <div class="macro-icon kcal">🔥</div>
+    </div>
+    <div class="macro-val kcal">2.700</div>
+    <div class="macro-label">kcal · Dias de treino</div>
+    <div class="macro-note">~2.100 kcal nos dias de descanso</div>
+  </div>
+  <div class="macro-card">
+    <div class="macro-card-top">
+      <div class="macro-icon prot">🥩</div>
+    </div>
+    <div class="macro-val prot">200g</div>
+    <div class="macro-label">Proteína</div>
+    <div class="macro-note">2g/kg · Preserva massa magra</div>
+  </div>
+  <div class="macro-card">
+    <div class="macro-card-top">
+      <div class="macro-icon carb">🌾</div>
+    </div>
+    <div class="macro-val carb">290g</div>
+    <div class="macro-label">Carboidrato</div>
+    <div class="macro-note">~230g nos dias de descanso</div>
+  </div>
+  <div class="macro-card">
+    <div class="macro-card-top">
+      <div class="macro-icon fat">🫒</div>
+    </div>
+    <div class="macro-val fat">80g</div>
+    <div class="macro-label">Gordura</div>
+    <div class="macro-note">Hormônios e saúde</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="nav-wrap">
+  <button class="tab-btn active" onclick="showDay('seg',this)">Segunda <span class="rest-dot"></span></button>
+  <button class="tab-btn" onclick="showDay('ter',this)">Terça</button>
+  <button class="tab-btn" onclick="showDay('qua',this)">Quarta</button>
+  <button class="tab-btn" onclick="showDay('qui',this)">Quinta</button>
+  <button class="tab-btn" onclick="showDay('sex',this)">Sexta</button>
+  <button class="tab-btn" onclick="showDay('sab',this)">Sábado</button>
+  <button class="tab-btn" onclick="showDay('dom',this)">Domingo</button>
+  <button class="tab-btn supp-tab" onclick="showDay('supp',this)">💊 Suplementação</button>
+</div>
+
+<!-- ═══════════════════════════ SEGUNDA ═══════════════════════════ -->
+<div id="day-seg" class="day-panel active">
+  <div class="day-meta">
+    <div class="day-title">Segunda-feira</div>
+    <span class="day-tag tag-descanso">Descanso · ~2.100 kcal</span>
+  </div>
+  <div class="options-grid">
+
+    <!-- A -->
+    <div class="option-card option-a">
+      <div class="option-head">
+        <span class="opt-badge">Opção A</span>
+        <span class="opt-name">Frango + Cuscuz</span>
+      </div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">07:00</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body">
+            <div class="meal-name">Café da manhã</div>
+            <div class="meal-desc">2 ovos mexidos (100g) + 2 fatias pão fatiado (60g) + requeijão light (20g) + café com leite s/lactose (200ml)</div>
+          </div>
+          <div class="meal-kcal">400 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">10:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body">
+            <div class="meal-name">Lanche da manhã</div>
+            <div class="meal-desc">Iogurte natural (200g) + 1 maçã (130g)</div>
+          </div>
+          <div class="meal-kcal">210 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">13:00</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body">
+            <div class="meal-name">Almoço</div>
+            <div class="meal-desc">Arroz branco cru (80g = ~240g cozido) + feijão cozido (80g cru = ~200g cozido) + frango grelhado (150g) + brócolis cozido (80g) + salada de rúcula e tomate (livre)</div>
+          </div>
+          <div class="meal-kcal">620 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">16:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body">
+            <div class="meal-name">Lanche da tarde</div>
+            <div class="meal-desc">Whey protein (25g) + leite s/lactose (250ml) + 1 banana (100g)</div>
+          </div>
+          <div class="meal-kcal">350 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">20:00</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body">
+            <div class="meal-name">Jantar</div>
+            <div class="meal-desc">Cuscuz (80g seco = ~200g hidratado) + tilápia grelhada (130g) + abobrinha refogada (80g) + chá sem açúcar</div>
+          </div>
+          <div class="meal-kcal">430 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">22:00</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body">
+            <div class="meal-name">Ceia</div>
+            <div class="meal-desc">Gelatina zero (150g) + iogurte natural (100g)</div>
+          </div>
+          <div class="meal-kcal">100 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">2.110 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">178g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">228g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">60g</div></div>
+      </div>
+    </div>
+
+    <!-- B -->
+    <div class="option-card option-b">
+      <div class="option-head">
+        <span class="opt-badge">Opção B</span>
+        <span class="opt-name">Atum + Ovo + Tilápia</span>
+      </div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">07:00</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body">
+            <div class="meal-name">Café da manhã</div>
+            <div class="meal-desc">Omelete de 3 ovos (150g) + queijo muçarela (30g) + 1 pão francês (50g) + café preto</div>
+          </div>
+          <div class="meal-kcal">460 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">10:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body">
+            <div class="meal-name">Lanche da manhã</div>
+            <div class="meal-desc">Iogurte natural (200g) + 1 pera (130g)</div>
+          </div>
+          <div class="meal-kcal">200 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">13:00</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body">
+            <div class="meal-name">Almoço</div>
+            <div class="meal-desc">Cuscuz (80g seco) + atum em lata (120g, 1 lata) + 1 ovo cozido (50g) + tomate (80g) + alface (livre)</div>
+          </div>
+          <div class="meal-kcal">490 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">16:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body">
+            <div class="meal-name">Lanche da tarde</div>
+            <div class="meal-desc">Whey protein (25g) + leite s/lactose (200ml) + mamão (150g)</div>
+          </div>
+          <div class="meal-kcal">330 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">20:00</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body">
+            <div class="meal-name">Jantar</div>
+            <div class="meal-desc">Arroz branco cru (70g) + feijão cozido (80g cru) + tilápia assada (130g) + espinafre refogado (60g)</div>
+          </div>
+          <div class="meal-kcal">520 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">22:00</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body">
+            <div class="meal-name">Ceia</div>
+            <div class="meal-desc">Gelatina zero (150g) + chá de camomila</div>
+          </div>
+          <div class="meal-kcal">15 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">2.015 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">182g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">218g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">62g</div></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="notes-box">
+    <div class="notes-head">Notas — Segunda (Descanso)</div>
+    <div class="note-item">Dia sem treino: calorias reduzidas para ~2.000–2.100 kcal e carboidratos mais baixos (~220–230g) — ideal para maximizar queima de gordura.</div>
+    <div class="note-item">Sem pré e pós-treino, o whey vai no lanche da tarde para manter a ingestão proteica diária.</div>
+    <div class="note-item">Creatina: tome mesmo sem treinar — consistência diária é o que importa.</div>
+    <div class="note-item">Aumente as verduras e legumes à vontade — brócolis, abobrinha, espinafre, couve têm volume sem calorias relevantes.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ TERÇA ═══════════════════════════ -->
+<div id="day-ter" class="day-panel">
+  <div class="day-meta">
+    <div class="day-title">Terça-feira</div>
+    <span class="day-tag tag-treino">Treino · ~2.600 kcal</span>
+  </div>
+  <div class="options-grid">
+    <div class="option-card option-a">
+      <div class="option-head"><span class="opt-badge">Opção A</span><span class="opt-name">Tilápia + Cuscuz</span></div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">07:00</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body"><div class="meal-name">Café da manhã</div><div class="meal-desc">2 fatias pão fatiado (60g) + 1 ovo cozido (50g) + parmesão ralado (15g) + café com leite s/lactose (200ml)</div></div>
+          <div class="meal-kcal">390 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">10:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da manhã</div><div class="meal-desc">Iogurte natural (200g) + 1 laranja (150g)</div></div>
+          <div class="meal-kcal">210 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">13:00</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body"><div class="meal-name">Almoço</div><div class="meal-desc">Cuscuz (80g seco) + tilápia grelhada (150g) + abobrinha refogada (80g) + tomate cereja (50g)</div></div>
+          <div class="meal-kcal">530 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">16:00</div><div class="meal-slot">Pré</div></div>
+          <div class="meal-body"><div class="meal-tag tag-pre">Pré-treino</div><div class="meal-name">Lanche pré-treino</div><div class="meal-desc">Whey (20g) + 1 banana (100g) + castanhas-do-pará (15g)</div></div>
+          <div class="meal-kcal">320 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">19:30</div><div class="meal-slot">Pós</div></div>
+          <div class="meal-body"><div class="meal-tag tag-post">Pós-treino</div><div class="meal-name">Shake pós-treino</div><div class="meal-desc">Whey (30g) + leite s/lactose (250ml)</div></div>
+          <div class="meal-kcal">260 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">20:30</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body"><div class="meal-name">Jantar</div><div class="meal-desc">Arroz branco cru (80g) + feijão cozido (80g cru) + frango grelhado (130g) + couve refogada (60g)</div></div>
+          <div class="meal-kcal">620 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">22:00</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body"><div class="meal-name">Ceia</div><div class="meal-desc">Gelatina zero (150g) + chá de erva-cidreira</div></div>
+          <div class="meal-kcal">15 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">2.345 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">190g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">262g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">65g</div></div>
+      </div>
+    </div>
+    <div class="option-card option-b">
+      <div class="option-head"><span class="opt-badge">Opção B</span><span class="opt-name">Frango + Macarrão</span></div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">07:00</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body"><div class="meal-name">Café da manhã</div><div class="meal-desc">Iogurte natural (200g) + 1 pão francês (50g) + gouda (25g) + café</div></div>
+          <div class="meal-kcal">410 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">10:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da manhã</div><div class="meal-desc">Rap10 (45g) + frango desfiado (80g) + salada + 1 maçã (130g)</div></div>
+          <div class="meal-kcal">370 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">13:00</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body"><div class="meal-name">Almoço</div><div class="meal-desc">Macarrão cru (100g = ~300g cozido) + frango (130g) + legumes assados — cenoura (60g) + chuchu (80g)</div></div>
+          <div class="meal-kcal">580 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">16:00</div><div class="meal-slot">Pré</div></div>
+          <div class="meal-body"><div class="meal-tag tag-pre">Pré-treino</div><div class="meal-name">Pré-treino</div><div class="meal-desc">2 ovos cozidos (100g) + 1 pão francês (50g) + chá verde</div></div>
+          <div class="meal-kcal">280 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">19:30</div><div class="meal-slot">Pós</div></div>
+          <div class="meal-body"><div class="meal-tag tag-post">Pós-treino</div><div class="meal-name">Shake pós-treino</div><div class="meal-desc">Whey (30g) + leite s/lactose (200ml)</div></div>
+          <div class="meal-kcal">260 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">20:30</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body"><div class="meal-name">Jantar</div><div class="meal-desc">Arroz cru (70g) + tilápia ao limão (150g) + salada de alface e tomate (livre)</div></div>
+          <div class="meal-kcal">490 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">22:00</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body"><div class="meal-name">Ceia</div><div class="meal-desc">Whey (15g) + leite s/lactose morno (200ml)</div></div>
+          <div class="meal-kcal">160 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">2.550 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">196g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">272g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">70g</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes-box">
+    <div class="notes-head">Notas — Terça (Treino)</div>
+    <div class="note-item">Dia de treino: priorize o pré-treino com carboidrato para garantir energia.</div>
+    <div class="note-item">Whey pós-treino é inegociável — jantar pode ser até 1h depois.</div>
+    <div class="note-item">Hidratação mínima: 3L de água nos dias de treino.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ QUARTA ═══════════════════════════ -->
+<div id="day-qua" class="day-panel">
+  <div class="day-meta">
+    <div class="day-title">Quarta-feira</div>
+    <span class="day-tag tag-treino">Treino · ~2.600 kcal</span>
+  </div>
+  <div class="options-grid">
+    <div class="option-card option-a">
+      <div class="option-head"><span class="opt-badge">Opção A</span><span class="opt-name">Carne Moída + Arroz/Feijão</span></div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">07:00</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body"><div class="meal-name">Café da manhã</div><div class="meal-desc">Omelete de 2 ovos (100g) + parmesão ralado (15g) + 2 fatias pão fatiado (60g) + café com leite s/lactose (200ml)</div></div>
+          <div class="meal-kcal">430 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">10:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da manhã</div><div class="meal-desc">Iogurte natural (200g) + whey (10g) + mamão (150g)</div></div>
+          <div class="meal-kcal">280 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">13:00</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body"><div class="meal-name">Almoço</div><div class="meal-desc">Arroz cru (80g) + feijão cru (80g) + carne moída (120g) + salada de rúcula (livre) + azeite (5ml)</div></div>
+          <div class="meal-kcal">680 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">16:00</div><div class="meal-slot">Pré</div></div>
+          <div class="meal-body"><div class="meal-tag tag-pre">Pré-treino</div><div class="meal-name">Pré-treino</div><div class="meal-desc">1 pão francês (50g) + requeijão light (25g) + 1 banana (100g)</div></div>
+          <div class="meal-kcal">340 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">19:30</div><div class="meal-slot">Pós</div></div>
+          <div class="meal-body"><div class="meal-tag tag-post">Pós-treino</div><div class="meal-name">Shake pós-treino</div><div class="meal-desc">Whey (30g) + leite s/lactose (250ml)</div></div>
+          <div class="meal-kcal">260 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">20:30</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body"><div class="meal-name">Jantar</div><div class="meal-desc">Cuscuz (70g seco) + frango grelhado (130g) + espinafre refogado (60g)</div></div>
+          <div class="meal-kcal">470 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">22:00</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body"><div class="meal-name">Ceia</div><div class="meal-desc">Gelatina zero (150g) + chá de hortelã</div></div>
+          <div class="meal-kcal">15 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">2.475 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">194g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">272g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">70g</div></div>
+      </div>
+    </div>
+    <div class="option-card option-b">
+      <div class="option-head"><span class="opt-badge">Opção B</span><span class="opt-name">Atum + Rap10 + Ovo</span></div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">07:00</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body"><div class="meal-name">Café da manhã</div><div class="meal-desc">2 ovos estrelados (100g) + 1 pão francês (50g) + gouda (25g) + café preto</div></div>
+          <div class="meal-kcal">430 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">10:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da manhã</div><div class="meal-desc">Rap10 (45g) + atum em lata (120g) + muçarela (25g) + alface (livre)</div></div>
+          <div class="meal-kcal">360 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">13:00</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body"><div class="meal-name">Almoço</div><div class="meal-desc">Arroz cru (80g) + feijão cru (80g) + tilápia assada (150g) + couve-flor cozida (80g)</div></div>
+          <div class="meal-kcal">570 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">16:00</div><div class="meal-slot">Pré</div></div>
+          <div class="meal-body"><div class="meal-tag tag-pre">Pré-treino</div><div class="meal-name">Pré-treino</div><div class="meal-desc">Iogurte natural (200g) + 1 maçã (130g) + café</div></div>
+          <div class="meal-kcal">260 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">19:30</div><div class="meal-slot">Pós</div></div>
+          <div class="meal-body"><div class="meal-tag tag-post">Pós-treino</div><div class="meal-name">Shake pós-treino</div><div class="meal-desc">Whey (30g) + leite s/lactose (200ml)</div></div>
+          <div class="meal-kcal">260 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">20:30</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body"><div class="meal-name">Jantar</div><div class="meal-desc">Macarrão cru (80g) + carne moída (100g) + tomate (80g) + cebola (30g)</div></div>
+          <div class="meal-kcal">510 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">22:00</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body"><div class="meal-name">Ceia</div><div class="meal-desc">Gelatina zero (150g)</div></div>
+          <div class="meal-kcal">10 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">2.400 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">196g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">266g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">68g</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes-box">
+    <div class="notes-head">Notas — Quarta (Treino)</div>
+    <div class="note-item">Dia de treino — mantenha o carboidrato pré para garantir desempenho.</div>
+    <div class="note-item">Creatina pode ser tomada junto com o whey pós-treino.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ QUINTA ═══════════════════════════ -->
+<div id="day-qui" class="day-panel">
+  <div class="day-meta">
+    <div class="day-title">Quinta-feira</div>
+    <span class="day-tag tag-descanso">Descanso · ~2.100 kcal</span>
+  </div>
+  <div class="options-grid">
+    <div class="option-card option-a">
+      <div class="option-head"><span class="opt-badge">Opção A</span><span class="opt-name">Frango Assado + Legumes</span></div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">07:00</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body"><div class="meal-name">Café da manhã</div><div class="meal-desc">Shake: whey (20g) + leite s/lactose (250ml) + 1 banana (100g)</div></div>
+          <div class="meal-kcal">360 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">10:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da manhã</div><div class="meal-desc">2 fatias pão fatiado (60g) + requeijão light (25g) + gouda (20g) + chá</div></div>
+          <div class="meal-kcal">265 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">13:00</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body"><div class="meal-name">Almoço</div><div class="meal-desc">Arroz cru (80g) + frango assado (150g) + chuchu cozido (80g) + cenoura cozida (60g) + salada verde (livre)</div></div>
+          <div class="meal-kcal">590 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">16:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da tarde</div><div class="meal-desc">Iogurte natural (200g) + mamão (150g)</div></div>
+          <div class="meal-kcal">185 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">20:00</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body"><div class="meal-name">Jantar</div><div class="meal-desc">Cuscuz (70g seco) + atum em lata (120g) + 1 ovo cozido (50g) + tomate (80g)</div></div>
+          <div class="meal-kcal">460 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">22:00</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body"><div class="meal-name">Ceia</div><div class="meal-desc">Gelatina zero (150g) + chá de camomila</div></div>
+          <div class="meal-kcal">15 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">1.875 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">165g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">225g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">56g</div></div>
+      </div>
+    </div>
+    <div class="option-card option-b">
+      <div class="option-head"><span class="opt-badge">Opção B</span><span class="opt-name">Ovo + Queijo + Carne</span></div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">07:00</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body"><div class="meal-name">Café da manhã</div><div class="meal-desc">3 ovos mexidos (150g) + muçarela (25g) + parmesão (15g) + 1 pão francês (50g) + café</div></div>
+          <div class="meal-kcal">490 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">10:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da manhã</div><div class="meal-desc">Iogurte natural (200g) + whey (10g) + 1 laranja (150g)</div></div>
+          <div class="meal-kcal">270 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">13:00</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body"><div class="meal-name">Almoço</div><div class="meal-desc">Arroz cru (80g) + feijão cru (80g) + carne moída (120g) + alface e pepino (livre)</div></div>
+          <div class="meal-kcal">660 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">16:30</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da tarde</div><div class="meal-desc">Rap10 (45g) + requeijão light (25g) + frango desfiado (70g)</div></div>
+          <div class="meal-kcal">320 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">20:00</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body"><div class="meal-name">Jantar</div><div class="meal-desc">Tilápia grelhada (150g) + macarrão cru (80g) + alho e azeite (5ml)</div></div>
+          <div class="meal-kcal">470 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">22:00</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body"><div class="meal-name">Ceia</div><div class="meal-desc">Gelatina zero (150g)</div></div>
+          <div class="meal-kcal">10 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">2.220 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">188g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">248g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">70g</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes-box">
+    <div class="notes-head">Notas — Quinta (Descanso)</div>
+    <div class="note-item">Dia sem treino — calorias reduzidas (~2.000 kcal). Aumente as porções de verduras.</div>
+    <div class="note-item">Continue com a creatina diária mesmo sem treinar.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SEXTA ═══════════════════════════ -->
+<div id="day-sex" class="day-panel">
+  <div class="day-meta">
+    <div class="day-title">Sexta-feira</div>
+    <span class="day-tag tag-treino">Treino · ~2.600 kcal</span>
+  </div>
+  <div class="options-grid">
+    <div class="option-card option-a">
+      <div class="option-head"><span class="opt-badge">Opção A</span><span class="opt-name">Frango + Tilápia</span></div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">07:00</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body"><div class="meal-name">Café da manhã</div><div class="meal-desc">2 ovos (100g) + 2 fatias pão fatiado (60g) + gouda (25g) + café com leite s/lactose (200ml)</div></div>
+          <div class="meal-kcal">420 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">10:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da manhã</div><div class="meal-desc">Iogurte natural (200g) + whey (10g) + 1 maçã (130g)</div></div>
+          <div class="meal-kcal">278 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">13:00</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body"><div class="meal-name">Almoço</div><div class="meal-desc">Arroz cru (80g) + feijão cru (80g) + frango grelhado (130g) + beterraba cozida (60g) + cenoura ralada (40g)</div></div>
+          <div class="meal-kcal">640 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">16:30</div><div class="meal-slot">Pré</div></div>
+          <div class="meal-body"><div class="meal-tag tag-pre">Pré-treino</div><div class="meal-name">Pré-treino</div><div class="meal-desc">1 pão francês (50g) + muçarela (30g) + 1 banana (100g)</div></div>
+          <div class="meal-kcal">360 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">19:30</div><div class="meal-slot">Pós</div></div>
+          <div class="meal-body"><div class="meal-tag tag-post">Pós-treino</div><div class="meal-name">Shake pós-treino</div><div class="meal-desc">Whey (30g) + leite s/lactose (200ml)</div></div>
+          <div class="meal-kcal">260 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">20:30</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body"><div class="meal-name">Jantar</div><div class="meal-desc">Tilápia ao limão (150g) + cuscuz (70g seco) + abobrinha grelhada (80g)</div></div>
+          <div class="meal-kcal">500 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">22:00</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body"><div class="meal-name">Ceia</div><div class="meal-desc">Gelatina zero (150g) + chá de hibisco</div></div>
+          <div class="meal-kcal">15 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">2.473 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">195g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">271g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">72g</div></div>
+      </div>
+    </div>
+    <div class="option-card option-b">
+      <div class="option-head"><span class="opt-badge">Opção B</span><span class="opt-name">Atum + Macarrão</span></div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">07:00</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body"><div class="meal-name">Café da manhã</div><div class="meal-desc">Omelete 3 ovos (150g) + parmesão (15g) + café + 1 laranja (150g)</div></div>
+          <div class="meal-kcal">430 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">10:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da manhã</div><div class="meal-desc">Rap10 (45g) + atum em lata (120g) + requeijão light (20g)</div></div>
+          <div class="meal-kcal">370 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">13:00</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body"><div class="meal-name">Almoço</div><div class="meal-desc">Macarrão cru (100g) + carne moída (100g) + molho de tomate natural (80g) + brócolis (60g)</div></div>
+          <div class="meal-kcal">590 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">16:30</div><div class="meal-slot">Pré</div></div>
+          <div class="meal-body"><div class="meal-tag tag-pre">Pré-treino</div><div class="meal-name">Pré-treino</div><div class="meal-desc">Iogurte natural (200g) + whey (10g) + 1 banana (100g)</div></div>
+          <div class="meal-kcal">320 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">19:30</div><div class="meal-slot">Pós</div></div>
+          <div class="meal-body"><div class="meal-tag tag-post">Pós-treino</div><div class="meal-name">Shake pós-treino</div><div class="meal-desc">Whey (30g) + água</div></div>
+          <div class="meal-kcal">120 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">20:30</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body"><div class="meal-name">Jantar</div><div class="meal-desc">Arroz cru (70g) + frango grelhado (130g) + feijão cru (50g) + salada verde (livre)</div></div>
+          <div class="meal-kcal">560 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">22:00</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body"><div class="meal-name">Ceia</div><div class="meal-desc">Gelatina zero (150g) + leite s/lactose morno (100ml)</div></div>
+          <div class="meal-kcal">75 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">2.465 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">193g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">270g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">70g</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes-box">
+    <div class="notes-head">Notas — Sexta (Treino)</div>
+    <div class="note-item">Sexta geralmente é treino pesado — não pule o pré-treino.</div>
+    <div class="note-item">Chá de hibisco no final do dia auxilia na retenção hídrica.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SÁBADO ═══════════════════════════ -->
+<div id="day-sab" class="day-panel">
+  <div class="day-meta">
+    <div class="day-title">Sábado</div>
+    <span class="day-tag tag-treino">Treino Opcional · ~2.400 kcal</span>
+  </div>
+  <div class="options-grid">
+    <div class="option-card option-a">
+      <div class="option-head"><span class="opt-badge">Opção A</span><span class="opt-name">Café reforçado + Frango</span></div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">08:30</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body"><div class="meal-name">Café da manhã reforçado</div><div class="meal-desc">3 ovos mexidos (150g) + 2 fatias pão fatiado (60g) + muçarela (25g) + requeijão light (20g) + café com leite s/lactose (200ml)</div></div>
+          <div class="meal-kcal">560 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">11:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da manhã</div><div class="meal-desc">Iogurte natural (200g) + whey (20g) + mamão (150g)</div></div>
+          <div class="meal-kcal">310 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">13:30</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body"><div class="meal-name">Almoço</div><div class="meal-desc">Arroz cru (80g) + feijão cru (80g) + frango assado (150g) + salada completa (livre)</div></div>
+          <div class="meal-kcal">650 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">16:00</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da tarde</div><div class="meal-desc">1 pão francês (50g) + gouda (25g) + café</div></div>
+          <div class="meal-kcal">240 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">20:00</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body"><div class="meal-name">Jantar</div><div class="meal-desc">Cuscuz (70g seco) + tilápia (130g) + 1 ovo cozido (50g) + salsa e coentro</div></div>
+          <div class="meal-kcal">470 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">22:00</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body"><div class="meal-name">Ceia</div><div class="meal-desc">Gelatina zero (150g)</div></div>
+          <div class="meal-kcal">10 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">2.240 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">185g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">255g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">68g</div></div>
+      </div>
+    </div>
+    <div class="option-card option-b">
+      <div class="option-head"><span class="opt-badge">Opção B</span><span class="opt-name">Refeição Social (Flex)</span></div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">09:00</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body"><div class="meal-name">Café da manhã</div><div class="meal-desc">2 ovos (100g) + 1 pão francês (50g) + requeijão light (25g) + café com leite s/lactose + 1 fruta</div></div>
+          <div class="meal-kcal">440 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">13:00</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body"><div class="meal-name">Almoço livre (controlado)</div><div class="meal-desc">Refeição social — priorize proteína magra + arroz/feijão. Evite frituras. Porção normal, sem repetir.</div></div>
+          <div class="meal-kcal">~800 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">16:30</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da tarde</div><div class="meal-desc">Iogurte natural (200g) + whey (20g)</div></div>
+          <div class="meal-kcal">230 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">20:00</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body"><div class="meal-name">Jantar leve (compensar almoço)</div><div class="meal-desc">Frango grelhado (130g) + salada grande (livre) + arroz cru (50g)</div></div>
+          <div class="meal-kcal">420 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">22:00</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body"><div class="meal-name">Ceia</div><div class="meal-desc">Gelatina zero (150g) + chá</div></div>
+          <div class="meal-kcal">15 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">~1.905 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">~168g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">~215g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">~62g</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes-box">
+    <div class="notes-head">Notas — Sábado</div>
+    <div class="note-item">Sábado é o melhor dia para uma refeição livre moderada — desfrute sem culpa, mas sem exagero.</div>
+    <div class="note-item">Se treinar, aplique o protocolo pré/pós-treino normalmente.</div>
+    <div class="note-item">Jantar leve equilibra qualquer excesso do almoço social.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ DOMINGO ═══════════════════════════ -->
+<div id="day-dom" class="day-panel">
+  <div class="day-meta">
+    <div class="day-title">Domingo</div>
+    <span class="day-tag tag-descanso">Descanso · ~2.000 kcal</span>
+  </div>
+  <div class="options-grid">
+    <div class="option-card option-a">
+      <div class="option-head"><span class="opt-badge">Opção A</span><span class="opt-name">Descanso + Recarga Leve</span></div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">09:00</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body"><div class="meal-name">Café da manhã</div><div class="meal-desc">3 ovos mexidos (150g) + 2 fatias pão fatiado (60g) + muçarela (25g) + café com leite s/lactose (200ml)</div></div>
+          <div class="meal-kcal">490 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">12:00</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body"><div class="meal-name">Almoço</div><div class="meal-desc">Arroz cru (80g) + feijão cru (80g) + carne moída (130g) + abobrinha (80g) + salada (livre)</div></div>
+          <div class="meal-kcal">680 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">15:30</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da tarde</div><div class="meal-desc">Iogurte natural (200g) + 1 pera (130g) + chá</div></div>
+          <div class="meal-kcal">190 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">19:30</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body"><div class="meal-name">Jantar</div><div class="meal-desc">Macarrão cru (80g) + frango (120g) + tomate (80g) + manjericão</div></div>
+          <div class="meal-kcal">510 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">21:30</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body"><div class="meal-name">Ceia</div><div class="meal-desc">Gelatina zero (150g) + leite s/lactose morno (100ml)</div></div>
+          <div class="meal-kcal">75 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">1.945 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">168g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">232g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">58g</div></div>
+      </div>
+    </div>
+    <div class="option-card option-b">
+      <div class="option-head"><span class="opt-badge">Opção B</span><span class="opt-name">Tilápia + Cuscuz Nordestino</span></div>
+      <div class="meals">
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">09:00</div><div class="meal-slot">Café</div></div>
+          <div class="meal-body"><div class="meal-name">Café da manhã</div><div class="meal-desc">Shake: whey (25g) + banana (100g) + leite s/lactose (250ml) + café gelado</div></div>
+          <div class="meal-kcal">380 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">12:00</div><div class="meal-slot">Almoço</div></div>
+          <div class="meal-body"><div class="meal-name">Almoço</div><div class="meal-desc">Cuscuz (80g seco) + tilápia ensopada (150g) + 1 ovo cozido (50g) + tomate (80g)</div></div>
+          <div class="meal-kcal">550 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">15:30</div><div class="meal-slot">Lanche</div></div>
+          <div class="meal-body"><div class="meal-name">Lanche da tarde</div><div class="meal-desc">2 fatias pão fatiado (60g) + gouda (25g) + requeijão light (20g) + chá</div></div>
+          <div class="meal-kcal">270 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">19:30</div><div class="meal-slot">Jantar</div></div>
+          <div class="meal-body"><div class="meal-name">Jantar</div><div class="meal-desc">Arroz cru (70g) + feijão cru (50g) + atum em lata (120g) + couve refogada (60g)</div></div>
+          <div class="meal-kcal">510 <span>kcal</span></div>
+        </div>
+        <div class="meal-row">
+          <div class="meal-time-block"><div class="meal-time">21:30</div><div class="meal-slot">Ceia</div></div>
+          <div class="meal-body"><div class="meal-name">Ceia</div><div class="meal-desc">Iogurte natural (100g) + gelatina zero (100g)</div></div>
+          <div class="meal-kcal">90 <span>kcal</span></div>
+        </div>
+      </div>
+      <div class="option-totals">
+        <div class="total-cell"><div class="total-label">Total</div><div class="total-val tv-k">1.800 kcal</div></div>
+        <div class="total-cell"><div class="total-label">Prot</div><div class="total-val tv-p">165g</div></div>
+        <div class="total-cell"><div class="total-label">Carb</div><div class="total-val tv-c">218g</div></div>
+        <div class="total-cell"><div class="total-label">Gord</div><div class="total-val tv-f">52g</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="notes-box">
+    <div class="notes-head">Notas — Domingo (Descanso)</div>
+    <div class="note-item">Domingo sem treino → calorias mais baixas (~1.800–2.000 kcal) são ideais para queima de gordura.</div>
+    <div class="note-item">Bom dia para preparar marmitas e pré-cozinhar proteínas da semana.</div>
+    <div class="note-item">Mantenha o whey mesmo sem treinar — a proteína total diária é o que importa.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SUPLEMENTAÇÃO ═══════════════════════════ -->
+<div id="day-supp" class="day-panel">
+  <div class="section-heading">Protocolo de Suplementação</div>
+  <div class="supp-grid">
+    <div class="supp-card">
+      <div class="supp-icon">🥛</div>
+      <div class="supp-name">Whey Protein</div>
+      <div class="supp-detail">
+        <strong>Dose:</strong> 25–30g por tomada<br>
+        <strong>Dias de treino:</strong> Pós-treino imediato (até 60 min)<br>
+        <strong>Dias de descanso:</strong> Lanche da tarde ou café da manhã<br>
+        <strong>Quantidade:</strong> 1–2 doses/dia conforme meta proteica
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-icon">⚡</div>
+      <div class="supp-name">Creatina Monohidratada</div>
+      <div class="supp-detail">
+        <strong>Dose:</strong> 3–5g/dia<br>
+        <strong>Horário:</strong> Qualquer — consistência diária é o que importa<br>
+        <strong>Prático:</strong> Junto com o whey pós-treino<br>
+        <strong>Fase de carga:</strong> Desnecessária<br>
+        <strong>Água:</strong> +500ml/dia extra
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-icon">🫙</div>
+      <div class="supp-name">Iogurte Natural</div>
+      <div class="supp-detail">
+        <strong>Uso:</strong> 150–200g/dia — lanches ou base de shake<br>
+        <strong>Benefícios:</strong> Probióticos, caseína (absorção lenta), saciedade<br>
+        <strong>Escolha:</strong> Versão integral ou desnatado sem açúcar adicionado
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-icon">☕</div>
+      <div class="supp-name">Café</div>
+      <div class="supp-detail">
+        <strong>Uso:</strong> 1–2 xícaras/dia<br>
+        <strong>Melhor horário:</strong> 30 min antes do treino<br>
+        <strong>Benefícios:</strong> Cafeína melhora performance e é termogênico natural<br>
+        <strong>Atenção:</strong> Evitar após 16h para não prejudicar o sono
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-icon">🍮</div>
+      <div class="supp-name">Gelatina Zero</div>
+      <div class="supp-detail">
+        <strong>Uso:</strong> Ceia — praticamente zero caloria<br>
+        <strong>Benefícios:</strong> Saciedade noturna, colágeno para articulações<br>
+        <strong>Dica:</strong> Prepare em porções de 150g e mantenha na geladeira
+      </div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-icon">🍵</div>
+      <div class="supp-name">Chás Funcionais</div>
+      <div class="supp-detail">
+        <strong>Verde/Matcha:</strong> Manhã ou pré-treino — termogênico leve<br>
+        <strong>Camomila/Cidreira:</strong> Noite — relaxamento e sono<br>
+        <strong>Hibisco:</strong> Diurético natural, reduz inchaço<br>
+        Sempre sem açúcar.
+      </div>
+    </div>
+  </div>
+
+  <div class="section-heading" style="margin-top:32px">Estratégias para Maximizar Resultados</div>
+  <div class="notes-box" style="border-left: 4px solid var(--accent);">
+    <div class="notes-head" style="color: var(--accent);">Princípios-chave</div>
+    <div class="note-item">Déficit de 300–500 kcal/dia é o motor da perda de gordura — mais que isso, você perde músculo também.</div>
+    <div class="note-item">Proteína alta (200g/dia) é o que preserva a massa muscular durante o déficit — não reduza isso.</div>
+    <div class="note-item">Dias de descanso com ~200–300 kcal a menos maximizam a queima sem comprometer a recuperação.</div>
+    <div class="note-item">Sono 7–8h: cortisol alto por privação de sono literalmente bloqueia a queima de gordura.</div>
+    <div class="note-item">Pesagem: mesma hora, sempre em jejum. Observe médias semanais — flutuações diárias de 1–2kg são normais (água).</div>
+    <div class="note-item">Meta realista: 0,5–0,8kg/semana. Perda mais rápida = perda de músculo também.</div>
+    <div class="note-item">Verduras e folhas: consuma à vontade — brócolis (70g), espinafre (60g), couve (40g), pepino, alface são quase zero calóricos e aumentam o volume das refeições.</div>
+    <div class="note-item">Frutas: banana (100g) antes do treino é excelente. Fora do treino, prefira maçã (130g), pera, laranja e mamão.</div>
+  </div>
+</div>
+
+</div><!-- /shell -->
+
+<script>
+function showDay(id, btn) {
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('day-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
